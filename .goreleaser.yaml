@@ -40,6 +40,18 @@ homebrew_casks:
     commit_msg_template: "nssh {{ .Tag }}"
     # Released binaries aren't notarized; strip the quarantine xattr on install
     # so macOS doesn't refuse to launch them.
+    #
+    # TODO: `hooks.post.install` only emits Homebrew's deprecated raw
+    # `postflight do...end` block; there's no config knob yet to emit
+    # `postflight_steps`. Switch to `hooks.post.install_steps` once
+    # goreleaser v2.19 ships: https://github.com/goreleaser/goreleaser/issues/6870
+    # (fix: https://github.com/goreleaser/goreleaser/pull/6873). Target form:
+    #   hooks:
+    #     post:
+    #       install_steps: |
+    #         on_macos do
+    #           run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/nssh"]
+    #         end
     hooks:
       post:
         install: |
